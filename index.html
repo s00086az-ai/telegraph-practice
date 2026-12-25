@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>抄報練習台</title>
+<meta name="claude:search" content="單人抄收電文練習工具。貼上或上傳電文，以語音依通話程序或純電文播報，再校對抄收結果並保留錯字紀錄。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#e4e9e2;--paper:#fbfcf8;--ink:#17261f;--mute:#56685e;--line:#9fb3a5;--go:#17624a;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101a16;--paper:#18251f;--ink:#e3eee7;--mute:#9bb0a4;--line:#3d564a;--go:#5cc7a0;--bad:#ff8a80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101a16;--paper:#18251f;--ink:#e3eee7;--mute:#9bb0a4;--line:#3d564a;--go:#5cc7a0;--bad:#ff8a80}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:46rem;margin:auto;padding:1rem}
+h1{font-size:1.7rem;margin:.3rem 0;border-bottom:4px double var(--line);letter-spacing:.3em}
+section{background:var(--paper);border:1px solid var(--line);padding:1rem;margin:1rem 0}
+h2{font-size:1.05rem;margin:0 0 .6rem}
+textarea,input,select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:.3rem .5rem;max-width:100%}
+textarea{width:100%;min-height:8rem;background:repeating-linear-gradient(var(--paper) 0 1.69rem,var(--line) 1.69rem 1.7rem);background-attachment:local;line-height:1.7rem;padding-top:0}
+button{font:inherit;border:1px solid var(--go);background:none;color:var(--go);padding:.35rem .9rem;cursor:pointer}
+button.p{background:var(--go);color:var(--paper)}
+.row{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin:.6rem 0}
+.blur{filter:blur(6px)}.note{color:var(--mute);font-size:.9rem}
+#st{font-size:1.2rem;font-weight:700;min-height:2rem}
+.e{color:var(--bad);font-weight:700;text-decoration:underline}
+.rec{border-top:1px solid var(--line);padding:.6rem 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>抄報練習台</h1>
+<section>
+<h2>電文</h2>
+<textarea id="src" placeholder="貼上電文"></textarea>
+<div class="row"><label>上傳 .txt <input type="file" id="file" accept=".txt,text/plain"></label><label><input type="checkbox" id="hide"> 遮蔽原文</label></div>
+</section>
+<section>
+<h2>播報設定</h2>
+<div class="row">
+<label>方式 <select id="mode"><option value="proc">依通話程序</option><option value="plain">只念電文</option></select></label>
+<label>引擎 <select id="engine"><option value="sys">裝置內建語音</option><option value="open">開源語音包（Piper 華燕）</option></select></label>
+<label>聲音 <select id="sex"><option value="f">女聲</option><option value="m">男聲</option></select></label>
+<label>語音 <select id="voice"></select></label>
+</div>
+<div class="row">
+<label>語速 <input type="range" id="rate" min="0.4" max="1.5" step="0.05" value="0.8"> <output id="rv">0.8</output></label>
+<label>分段 <select id="split"><option value="s">每句</option><option value="c">每短句</option><option value="p">每段（行）</option></select></label>
+<label>重複 <input type="number" id="n" min="1" max="9" value="2" style="width:4rem"> 次</label>
+<label>抄寫間隔 <input type="number" id="gap" min="0" max="60" value="4" style="width:4rem"> 秒</label>
+</div>
+<div class="row"><label><input type="checkbox" id="punc"> 念出標點</label><label><input type="checkbox" id="num" checked> 通話程序時用軍語數字（洞、么、兩、拐、勾）</label></div>
+<div class="row"><button id="dl">下載開源語音包</button><span id="dls" class="note">首次需連網下載（數十 MB）。男聲為降低音高模擬。</span></div>
+<details><summary>通話程序用語（可修改）</summary>
+<div class="row"><label>受話台 <input id="to" value="洞兩"></label><label>發話台 <input id="from" value="洞么"></label></div>
+<div class="row"><label>開頭 <input id="open" size="36" value="{受}，{受}，這是{發}，有電報一份，請抄收。"></label></div>
+<div class="row"><label>重複前 <input id="again" value="我再說一遍"></label><label>段與段間 <input id="sep" value="間隔"></label></div>
+<div class="row"><label>全文前 <input id="full" size="30" value="電文完畢，現在全文覆誦一遍。"></label></div>
+<div class="row"><label>結尾 <input id="end" size="30" value="{受}，這是{發}，是否抄收。"></label></div>
+</details>
+</section>
+<section>
+<h2>生僻字口述說明</h2>
+<p class="note">生僻字與自訂字出現在電文時，該段念完會口述說明。字庫存在本機資料庫，可匯出給其他人匯入。</p>
+<div id="rare" class="note">目前沒有需說明的字。</div>
+<div class="row"><input id="ch" size="4" placeholder="字"><input id="desc" size="28" placeholder="口述說明"><button id="add">加入字庫</button></div>
+<div class="row"><label>匯入（.json／.txt／.csv，每行「字,說明」）<input type="file" id="imp" accept=".json,.txt,.csv"></label><button id="exp">匯出字庫</button></div>
+<details><summary>字庫內容</summary><div id="lib"></div></details>
+</section>
+<section>
+<h2>抄收</h2>
+<div class="row"><button class="p" id="play">開始播報</button><button id="pause">暫停</button><button id="stop">停止</button><button id="replay">只念全文</button></div>
+<div id="st" aria-live="polite"></div>
+<textarea id="ans" placeholder="在此輸入抄收內容（紙本抄寫者，抄完再輸入）"></textarea>
+<div class="row"><button class="p" id="check">校稿並記錄</button></div>
+<div id="result"></div>
+</section>
+<section>
+<h2>錯字紀錄專區</h2>
+<div id="top" class="note"></div>
+<div class="row"><button id="copy">複製全部紀錄</button><button id="clear">清除紀錄</button></div>
+<textarea id="out" hidden readonly></textarea>
+<div id="log"></div>
+</section>
+<p class="note">更新日期：2026-12-25（第 2 版）</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let dict={'堃':'上面兩個方，下面一個土','喆':'兩個吉左右並排','犇':'三個牛疊在一起','淼':'三個水疊在一起','垚':'三個土疊在一起','瀞':'左邊三點水，右邊安靜的靜','翊':'左邊建立的立，右邊羽毛的羽'},log=load('cb-log',[]);
+
+// Big5 常用字區 A440–C67E
+const common=new Set();
+try{const d=new TextDecoder('big5');for(let h=0xA4;h<=0xC6;h++)for(let l=0x40;l<=0xFE;l++){if(l>0x7E&&l<0xA1)continue;if(h==0xC6&&l>0x7E)break;common.add(d.decode(new Uint8Array([h,l])))}}catch(e){}
+const rareOf=t=>[...new Set([...t].filter(c=>/\p{Script=Han}/u.test(c)&&common.size&&!common.has(c)))];
+const need=t=>[...new Set([...rareOf(t),...[...t].filter(c=>dict[c])])];
+function showRare(){const r=need($('src').value);$('rare').innerHTML=r.length?r.map(c=>`<div class="row"><b>${esc(c)}</b><input data-c="${esc(c)}" size="30" value="${esc(dict[c]||'')}" placeholder="例：左邊三點水，右邊…"><button data-say="${esc(c)}">試聽</button></div>`).join(''):'目前沒有需說明的字。';
+$('lib').innerHTML=Object.entries(dict).map(([c,d])=>`<div class="row"><b>${esc(c)}</b><span>${esc(d)}</span><button data-del="${esc(c)}">刪除</button></div>`).join('')}
+// IndexedDB 字庫
+let db;
+function store(){if(db)db.transaction('kv','readwrite').objectStore('kv').put(dict,'dict');else save('cb-dict',dict)}
+(()=>{const fallback=()=>{dict=load('cb-dict',dict);showRare()};try{const q=indexedDB.open('chaobao',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=fallback;q.onsuccess=()=>{db=q.result;const g=db.transaction('kv').objectStore('kv').get('dict');g.onsuccess=()=>{dict=g.result||load('cb-dict',dict);showRare()}}}catch(e){fallback()}})();
+$('src').oninput=showRare;
+$('rare').oninput=e=>{const c=e.target.dataset.c,v=e.target.value.trim();if(v)dict[c]=v;else delete dict[c];store()};
+$('rare').onchange=showRare;
+$('rare').onclick=e=>{const c=e.target.dataset.say;if(c){halt();say(explain(c))}};
+$('lib').onclick=e=>{const c=e.target.dataset.del;if(c){delete dict[c];store();showRare()}};
+$('add').onclick=()=>{const c=[...$('ch').value.trim()],d=$('desc').value.trim();if(c.length!=1||!d){alert('請輸入一個字和它的說明。');return}dict[c[0]]=d;store();$('ch').value=$('desc').value='';showRare()};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=(await f.text()).replace(/^\uFEFF/,'');const rows=f.name.endsWith('.json')?Object.entries(JSON.parse(t)):t.split(/\r?\n/).map(l=>l.match(/^\s*(.)\s*[,，\t]\s*(.+)$/u)).filter(Boolean).map(m=>[m[1],m[2].trim()]);let n=0;for(const[c,d]of rows)if([...c].length==1&&typeof d=='string'&&d){dict[c]=d;n++}store();showRare();alert(`已匯入 ${n} 字（同字以匯入內容為準）。`)}catch(x){alert('讀取失敗，請確認檔案格式。')}e.target.value=''};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(dict,null,1)],{type:'application/json'}));a.download='生僻字字庫.json';a.click()};
+const explain=c=>dict[c]?`${c}字，${dict[c]}`:'';
+
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(x){t=new TextDecoder('big5').decode(b)}$('src').value=t;showRare()};
+$('hide').onchange=e=>$('src').classList.toggle('blur',e.target.checked);
+$('rate').oninput=e=>$('rv').value=e.target.value;
+
+const synth=window.speechSynthesis;
+const male=/yunjhe|zhiwei|male(?!.*fe)|yun-?jhe|wanlung|reed|eddy|rocko/i,female=/hsiao|hanhan|yating|mei-?jia|female|美佳|google/i;
+let voices=[];
+function fill(){if(!synth)return;voices=synth.getVoices().filter(v=>/^(zh|cmn)/i.test(v.lang)).sort((a,b)=>/TW/i.test(b.lang)-/TW/i.test(a.lang));$('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join('')||'<option>系統預設</option>';pick()}
+function pick(){const re=$('sex').value=='m'?male:female;const i=voices.findIndex(v=>re.test(v.name)&&($('sex').value=='m'||!male.test(v.name)));if(i>=0)$('voice').value=i}
+if(synth){synth.onvoiceschanged=fill;fill()}else $('st').textContent='此瀏覽器不支援語音播報，請改用 Chrome、Edge 或 Safari。';
+$('sex').onchange=pick;
+
+let run=0,paused=false;
+const VID='zh_CN-huayan-medium';let lib,player,done;
+const getLib=async()=>lib||(lib=await import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm'));
+$('dl').onclick=async()=>{$('dls').textContent='下載中…';try{const t=await getLib();await t.download(VID,p=>$('dls').textContent=`下載中 ${Math.round(p.loaded*100/p.total)}%`);if(!(await t.stored()).includes(VID))throw 0;$('engine').value='open';$('dls').textContent='語音包已儲存，可離線使用。'}catch(e){$('dls').textContent='下載失敗：請確認網路，並以 https 或 localhost 開啟此頁。'}};
+async function say(text){if(!text)return;if($('engine').value=='open'){const me=run;try{const wav=await(await getLib()).predict({text,voiceId:VID});while(paused&&me==run)await sleep(200);if(me!=run)return;await new Promise((res,rej)=>{const url=URL.createObjectURL(wav);player=new Audio(url);const m=$('sex').value=='m';player.preservesPitch=!m;player.playbackRate=+$('rate').value*(m?0.82:1);done=()=>{URL.revokeObjectURL(url);res()};player.onended=done;player.play().catch(rej)});return}catch(e){$('engine').value='sys';$('dls').textContent='開源語音無法使用，已改用裝置內建語音。'}}await saySys(text)}
+function saySys(text){return new Promise(res=>{if(!synth)return res();const u=new SpeechSynthesisUtterance(text);const v=voices[$('voice').value];if(v)u.voice=v;u.lang=v?v.lang:'zh-TW';u.rate=+$('rate').value;
+// 裝置沒有男聲時以降低音高模擬
+u.pitch=$('sex').value=='m'&&!(v&&male.test(v.name))?0.6:1;u.onend=u.onerror=()=>res();window._u=u;synth.speak(u)})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function halt(){run++;paused=false;$('pause').textContent='暫停';synth&&synth.cancel();if(player){player.pause();done&&done();player=null}}
+const names={'，':'逗號','。':'句號','、':'頓號','；':'分號','：':'冒號','？':'問號','！':'驚嘆號','（':'左括號','）':'右括號','「':'上引號','」':'下引號'};
+function spoken(s){if($('mode').value=='proc'&&$('num').checked)s=s.replace(/[0-9０-９]/g,d=>'洞,腰,兩,三,四,五,六,拐,八,勾'.split(',')[d.normalize('NFKC')]+' ');if($('punc').checked)s=s.replace(/[，。、；：？！（）「」]/g,c=>`，${names[c]}，`);return s}
+function parts(){const re={s:/[^。！？；\n]+[。！？；]*/g,c:/[^，、：。！？；\n]+[，、：。！？；]*/g,p:/[^\n]+/g}[$('split').value];return($('src').value.match(re)||[]).map(x=>x.trim()).filter(Boolean)}
+const tpl=id=>$(id).value.replaceAll('{受}',$('to').value).replaceAll('{發}',$('from').value);
+async function play(onlyFull){halt();const me=run,list=parts(),proc=$('mode').value=='proc';if(!list.length){$('st').textContent='請先貼上或上傳電文。';return}
+const q=[];const add=(t,label,wait=0)=>q.push({t,label,wait});
+if(!onlyFull){if(proc)add(tpl('open'),'呼叫',1);
+const n=Math.min(9,Math.max(1,+$('n').value||1));
+list.forEach((s,i)=>{const tag=`第 ${i+1}／${list.length} 段`;if(proc&&i)add(tpl('sep'),tag);for(let k=0;k<n;k++){if(proc&&k)add(tpl('again'),tag);add(spoken(s),`${tag}，第 ${k+1} 遍`,+$('gap').value)}
+need(s).forEach(c=>add(explain(c),`${tag}，生僻字說明`,2))});}
+if(proc)add(tpl('full'),'全文覆誦',1);else add('以下全文。','全文',1);
+list.forEach(s=>add(spoken(s),'全文覆誦中'));
+if(proc)add(tpl('end'),'結束');
+for(const x of q){while(paused&&me==run)await sleep(200);if(me!=run)return;$('st').textContent=x.label;await say(x.t);await sleep(x.wait*1000)}
+if(me==run)$('st').textContent='播報完畢，請校稿。'}
+$('play').onclick=()=>{$('hide').checked=true;$('src').classList.add('blur');play()};
+$('replay').onclick=()=>play(true);
+$('stop').onclick=()=>{halt();$('st').textContent='已停止。'};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';if(synth)paused?synth.pause():synth.resume();if(player)paused?player.pause():player.play()};
+
+const clean=s=>[...s.normalize('NFKC')].filter(c=>/[\p{L}\p{N}]/u.test(c));
+function diff(a,b){const d=Array.from({length:a.length+1},(_,i)=>{const r=new Uint16Array(b.length+1);r[0]=i;return r});for(let j=0;j<=b.length;j++)d[0][j]=j;
+for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j-1]+(a[i-1]!=b[j-1]),d[i-1][j]+1,d[i][j-1]+1);
+const o=[];let i=a.length,j=b.length;while(i||j){if(i&&j&&d[i][j]==d[i-1][j-1]+(a[i-1]!=b[j-1])){o.push([a[--i],b[--j]])}else if(i&&d[i][j]==d[i-1][j]+1)o.push([a[--i],'']);else o.push(['',b[--j]])}return o.reverse()}
+const label=([a,b])=>!a?`多抄「${b}」`:!b?`漏抄「${a}」`:`「${a}」誤抄為「${b}」`;
+$('check').onclick=()=>{const a=clean($('src').value),b=clean($('ans').value);if(!a.length||!b.length){$('result').textContent='需要有原文和抄收內容才能校稿。';return}if(a.length>5000||b.length>5000){$('result').textContent='超過 5000 字，請分批校稿。';return}
+const o=diff(a,b),errs=o.filter(p=>p[0]!=p[1]);const rec={time:new Date().toLocaleString('zh-TW'),src:$('src').value,ans:$('ans').value,mark:o.map(([x,y])=>x==y?esc(x):`<span class="e">${esc(x||'＋'+y)}</span>`).join(''),errs,acc:Math.max(0,Math.round((1-errs.length/a.length)*100))};
+log.unshift(rec);log=log.slice(0,100);save('cb-log',log);$('src').classList.remove('blur');$('hide').checked=false;
+$('result').innerHTML=`<p><b>正確率 ${rec.acc}%，錯誤 ${errs.length} 處</b>（不計標點）</p><p>${rec.mark}</p><p class="note">${errs.map(e=>esc(label(e))).join('、')}</p>`;render()};
+function render(){const c={};log.forEach(r=>r.errs.forEach(e=>{const k=label(e);c[k]=(c[k]||0)+1}));
+$('top').textContent=log.length?'常錯字：'+(Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>`${k} ${v} 次`).join('、')||'無'):'尚無紀錄。完成一次校稿後會列在這裡。';
+$('log').innerHTML=log.map(r=>`<details class="rec"><summary>${esc(r.time)}　正確率 ${r.acc}%　錯 ${r.errs.length} 處</summary><p>原文（紅字為錯漏處）：${r.mark}</p><p>抄收：${esc(r.ans)}</p><p class="note">${r.errs.map(e=>esc(label(e))).join('、')||'全對'}</p></details>`).join('')}
+$('copy').onclick=async()=>{const t=log.map(r=>`【${r.time}】正確率 ${r.acc}%\n原文：${r.src}\n抄收：${r.ans}\n錯誤：${r.errs.map(label).join('、')||'無'}`).join('\n\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='已複製'}catch(e){$('out').hidden=false;$('out').value=t;$('out').select()}};
+let armed=false;$('clear').onclick=()=>{if(!armed){armed=true;$('clear').textContent='再按一次確認清除';return}armed=false;$('clear').textContent='清除紀錄';log=[];save('cb-log',log);render()};
+render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
