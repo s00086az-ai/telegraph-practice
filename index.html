@@ -14,6 +14,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC"
 main{max-width:46rem;margin:auto;padding:1rem}
 h1{font-size:1.7rem;margin:.3rem 0;border-bottom:4px double var(--line);letter-spacing:.3em}
 section{background:var(--paper);border:1px solid var(--line);padding:1rem;margin:1rem 0}
+.disclaimer{border-left:3px solid var(--line);padding:.55rem .8rem;margin:.7rem 0;color:var(--mute);font-size:.88rem;line-height:1.6}
+footer{border-top:1px solid var(--line);margin-top:1.4rem;padding-top:.65rem}
 h2{font-size:1.05rem;margin:0 0 .6rem}
 textarea,input,select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:.3rem .5rem;max-width:100%}
 textarea{width:100%;min-height:8rem;background:repeating-linear-gradient(var(--paper) 0 1.69rem,var(--line) 1.69rem 1.7rem);background-attachment:local;line-height:1.7rem;padding-top:0}
@@ -29,6 +31,7 @@ button.p{background:var(--go);color:var(--paper)}
 <body>
 <main>
 <h1>抄報練習台</h1>
+<aside class="disclaimer"><strong>免責聲明：</strong>此工具僅供教育訓練與一般抄報練習使用，非正式通信、指揮或作業系統。語音與校稿結果僅供參考，請勿輸入機密、敏感資料或個人資訊。</aside>
 <section>
 <h2>電文</h2>
 <textarea id="src" placeholder="貼上電文"></textarea>
@@ -38,7 +41,7 @@ button.p{background:var(--go);color:var(--paper)}
 <h2>播報設定</h2>
 <div class="row">
 <label>方式 <select id="mode"><option value="proc">依通話程序</option><option value="plain">只念電文</option></select></label>
-<label>引擎 <select id="engine"><option value="sys">裝置內建語音</option><option value="open">開源語音包（Piper 華燕）</option></select></label>
+<label>引擎 <select id="engine"><option value="open" selected>線上中文語音（Piper 華燕）</option><option value="sys">裝置內建中文語音</option></select></label>
 <label>聲音 <select id="sex"><option value="f">女聲</option><option value="m">男聲</option></select></label>
 <label>語音 <select id="voice"></select></label>
 </div>
@@ -48,10 +51,10 @@ button.p{background:var(--go);color:var(--paper)}
 <label>重複 <input type="number" id="n" min="1" max="9" value="2" style="width:4rem"> 次</label>
 <label>抄寫間隔 <input type="number" id="gap" min="0" max="60" value="4" style="width:4rem"> 秒</label>
 </div>
-<div class="row"><label><input type="checkbox" id="punc"> 念出標點</label><label><input type="checkbox" id="num" checked> 通話程序時用軍語數字（洞、么、兩、拐、勾）</label></div>
-<div class="row"><button id="dl">下載開源語音包</button><span id="dls" class="note">首次需連網下載（數十 MB）。男聲為降低音高模擬。</span></div>
+<div class="row"><label><input type="checkbox" id="punc"> 念出標點</label><label><input type="checkbox" id="num" checked> 通話程序時用軍語數字（洞、夭、兩、拐、勾）</label></div>
+<div class="row"><button id="dl">試聽中文語音</button><span id="dls" class="note" aria-live="polite">首次播放自動載入中文語音（約 63 MB 模型，另有引擎檔案），無需安裝裝置語音包。男聲為模擬低音。</span></div>
 <details><summary>通話程序用語（可修改）</summary>
-<div class="row"><label>受話台 <input id="to" value="洞兩"></label><label>發話台 <input id="from" value="洞么"></label></div>
+<div class="row"><label>受話台 <input id="to" value="洞兩"></label><label>發話台 <input id="from" value="洞夭"></label></div>
 <div class="row"><label>開頭 <input id="open" size="36" value="{受}，{受}，這是{發}，有電報一份，請抄收。"></label></div>
 <div class="row"><label>重複前 <input id="again" value="我再說一遍"></label><label>段與段間 <input id="sep" value="間隔"></label></div>
 <div class="row"><label>全文前 <input id="full" size="30" value="電文完畢，現在全文覆誦一遍。"></label></div>
@@ -81,7 +84,11 @@ button.p{background:var(--go);color:var(--paper)}
 <textarea id="out" hidden readonly></textarea>
 <div id="log"></div>
 </section>
-<p class="note">更新日期：2026-12-25（第 2 版）</p>
+<footer>
+<p class="note">更新日期：2026-12-25（第 3 版）</p>
+<div class="disclaimer"><strong>免責聲明</strong><br>此工具僅供教育訓練、一般抄報練習及自我學習使用，並非正式通信、指揮、考核或作業系統，不代表任何機關或單位之官方教範。語音合成、字音判讀、生僻字說明、校稿與統計結果可能有誤，請依正式規範及教官指導核對，不得作為實際作業或決策之唯一依據。請勿輸入機密、敏感資訊、真實作業電文或個人資料。使用者應自行確認內容與使用情境的適切性。</div>
+<p class="note">線上語音由瀏覽器載入 Piper 華燕（普通話單一聲線），於裝置端合成；首次需網路，快取及可用性依瀏覽器而異。<a href="https://huggingface.co/diffusionstudio/piper-voices/tree/main/zh/zh_CN/huayan/medium" target="_blank" rel="noopener noreferrer">語音模型來源</a></p>
+</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -104,7 +111,7 @@ function store(){if(db)db.transaction('kv','readwrite').objectStore('kv').put(di
 $('src').oninput=showRare;
 $('rare').oninput=e=>{const c=e.target.dataset.c,v=e.target.value.trim();if(v)dict[c]=v;else delete dict[c];store()};
 $('rare').onchange=showRare;
-$('rare').onclick=e=>{const c=e.target.dataset.say;if(c){halt();say(explain(c))}};
+$('rare').onclick=e=>{const c=e.target.dataset.say;if(c){halt();unlockAudio();say(explain(c)).catch(reportAudioError)}};
 $('lib').onclick=e=>{const c=e.target.dataset.del;if(c){delete dict[c];store();showRare()}};
 $('add').onclick=()=>{const c=[...$('ch').value.trim()],d=$('desc').value.trim();if(c.length!=1||!d){alert('請輸入一個字和它的說明。');return}dict[c[0]]=d;store();$('ch').value=$('desc').value='';showRare()};
 $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=(await f.text()).replace(/^\uFEFF/,'');const rows=f.name.endsWith('.json')?Object.entries(JSON.parse(t)):t.split(/\r?\n/).map(l=>l.match(/^\s*(.)\s*[,，\t]\s*(.+)$/u)).filter(Boolean).map(m=>[m[1],m[2].trim()]);let n=0;for(const[c,d]of rows)if([...c].length==1&&typeof d=='string'&&d){dict[c]=d;n++}store();showRare();alert(`已匯入 ${n} 字（同字以匯入內容為準）。`)}catch(x){alert('讀取失敗，請確認檔案格式。')}e.target.value=''};
@@ -118,26 +125,75 @@ $('rate').oninput=e=>$('rv').value=e.target.value;
 const synth=window.speechSynthesis;
 const male=/yunjhe|zhiwei|male(?!.*fe)|yun-?jhe|wanlung|reed|eddy|rocko/i,female=/hsiao|hanhan|yating|mei-?jia|female|美佳|google/i;
 let voices=[];
-function fill(){if(!synth)return;voices=synth.getVoices().filter(v=>/^(zh|cmn)/i.test(v.lang)).sort((a,b)=>/TW/i.test(b.lang)-/TW/i.test(a.lang));$('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join('')||'<option>系統預設</option>';pick()}
+function fill(){voices=synth?.getVoices().filter(v=>/^(zh|cmn)/i.test(v.lang)).sort((a,b)=>/TW/i.test(b.lang)-/TW/i.test(a.lang))||[];const prev=$('voice').value;$('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join('')||'<option value="">未偵測到中文語音</option>';if(voices[prev])$('voice').value=prev;else pick();$('voice').disabled=$('engine').value==='open'}
 function pick(){const re=$('sex').value=='m'?male:female;const i=voices.findIndex(v=>re.test(v.name)&&($('sex').value=='m'||!male.test(v.name)));if(i>=0)$('voice').value=i}
-if(synth){synth.onvoiceschanged=fill;fill()}else $('st').textContent='此瀏覽器不支援語音播報，請改用 Chrome、Edge 或 Safari。';
+if(synth){synth.onvoiceschanged=fill}fill();
 $('sex').onchange=pick;
+$('engine').onchange=()=>{$('voice').disabled=$('engine').value==='open';$('dls').textContent=$('engine').value==='open'?'線上中文語音將於播放時自動載入。':'使用裝置已有的中文語音。'};
 
-let run=0,paused=false;
-const VID='zh_CN-huayan-medium';let lib,player,done;
-const getLib=async()=>lib||(lib=await import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm'));
-$('dl').onclick=async()=>{$('dls').textContent='下載中…';try{const t=await getLib();await t.download(VID,p=>$('dls').textContent=`下載中 ${Math.round(p.loaded*100/p.total)}%`);if(!(await t.stored()).includes(VID))throw 0;$('engine').value='open';$('dls').textContent='語音包已儲存，可離線使用。'}catch(e){$('dls').textContent='下載失敗：請確認網路，並以 https 或 localhost 開啟此頁。'}};
-async function say(text){if(!text)return;if($('engine').value=='open'){const me=run;try{const wav=await(await getLib()).predict({text,voiceId:VID});while(paused&&me==run)await sleep(200);if(me!=run)return;await new Promise((res,rej)=>{const url=URL.createObjectURL(wav);player=new Audio(url);const m=$('sex').value=='m';player.preservesPitch=!m;player.playbackRate=+$('rate').value*(m?0.82:1);done=()=>{URL.revokeObjectURL(url);res()};player.onended=done;player.play().catch(rej)});return}catch(e){$('engine').value='sys';$('dls').textContent='開源語音無法使用，已改用裝置內建語音。'}}await saySys(text)}
-function saySys(text){return new Promise(res=>{if(!synth)return res();const u=new SpeechSynthesisUtterance(text);const v=voices[$('voice').value];if(v)u.voice=v;u.lang=v?v.lang:'zh-TW';u.rate=+$('rate').value;
-// 裝置沒有男聲時以降低音高模擬
-u.pitch=$('sex').value=='m'&&!(v&&male.test(v.name))?0.6:1;u.onend=u.onerror=()=>res();window._u=u;synth.speak(u)})}
+let run=0,paused=false,ctx,source,finishAudio,enginePromise;
+const MODEL='https://huggingface.co/diffusionstudio/piper-voices/resolve/main/zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx';
+const PHONEMIZER='https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/dist/piper-DeOu3H9E.js/+esm';
+const PHONEMIZER_BIN='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
+const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/+esm';
+function unlockAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!ctx&&AC)ctx=new AC();if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})}catch(e){}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function halt(){run++;paused=false;$('pause').textContent='暫停';synth&&synth.cancel();if(player){player.pause();done&&done();player=null}}
+async function fetchModel(){
+  const key=new Request(MODEL);
+  let cache;try{cache=await caches.open('chaobao-piper-v3');const hit=await cache.match(key);if(hit){$('dls').textContent='讀取已快取的中文語音…';return await hit.arrayBuffer()}}catch(e){cache=null}
+  const res=await fetch(key,{signal:AbortSignal.timeout?AbortSignal.timeout(150000):undefined});if(!res.ok)throw new Error('語音模型下載失敗');
+  const total=Number(res.headers.get('content-length'))||63201294;
+  let data;if(res.body?.getReader){const reader=res.body.getReader(),chunks=[];let n=0;while(true){const {done,value}=await reader.read();if(done)break;chunks.push(value);n+=value.length;$('dls').textContent=`自動載入中文語音 ${Math.min(100,Math.round(n*100/total))}%`;}data=await new Blob(chunks).arrayBuffer()}else data=await res.arrayBuffer();
+  if(cache)cache.put(key,new Response(data,{headers:{'Content-Type':'application/octet-stream'}})).catch(()=>{});
+  return data
+}
+function getEngine(){
+  if(!enginePromise){
+    $('dls').textContent='正在自動載入中文語音引擎…';
+    enginePromise=(async()=>{
+      const [phonemizer,ort,cfg,model]=await Promise.all([import(PHONEMIZER),import(ORT),fetch(MODEL+'.json').then(r=>{if(!r.ok)throw Error('語音設定載入失敗');return r.json()}),fetchModel()]);
+      ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths='https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/';ort.env.wasm.proxy=false;
+      const session=await ort.InferenceSession.create(model,{executionProviders:['wasm']});
+      $('dls').textContent='中文語音已就緒（Piper 華燕）；文字在裝置端合成。';
+      return {phonemizer,ort,cfg,session};
+    })().catch(e=>{enginePromise=null;throw e});
+  }return enginePromise;
+}
+async function makeVoice(text){
+  const {phonemizer,ort,cfg,session}=await getEngine();
+  const ids=await new Promise((resolve,reject)=>{
+    let settled=false;
+    const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('中文分詞逾時'))}},30000);
+    const fail=e=>{if(!settled){settled=true;clearTimeout(timer);reject(e)}};
+    phonemizer.createPiperPhonemize({print:line=>{try{const ids=JSON.parse(line).phoneme_ids;if(ids?.length&&!settled){settled=true;clearTimeout(timer);resolve(ids)}}catch(e){}},printErr:line=>console.warn(line),locateFile:f=>f.endsWith('.wasm')?PHONEMIZER_BIN+'.wasm':f.endsWith('.data')?PHONEMIZER_BIN+'.data':f}).then(m=>{try{m.callMain(['-l',cfg.espeak.voice,'--input',JSON.stringify([{text:text.trim()}]),'--espeak_data','/espeak-ng-data'])}catch(e){fail(e)}}).catch(fail);
+  });
+  const pitch=$('sex').value==='m'?.82:1,rate=+$('rate').value;
+  const feeds={input:new ort.Tensor('int64',BigInt64Array.from(ids,BigInt),[1,ids.length]),input_lengths:new ort.Tensor('int64',BigInt64Array.of(BigInt(ids.length)),[1]),scales:new ort.Tensor('float32',Float32Array.of(cfg.inference.noise_scale,cfg.inference.length_scale*pitch/rate,cfg.inference.noise_w),[3])};
+  if(Object.keys(cfg.speaker_id_map||{}).length)feeds.sid=new ort.Tensor('int64',BigInt64Array.of(0n),[1]);
+  const result=await session.run(feeds);const samples=result.output.data;
+  if(!ctx)throw Error('瀏覽器不支援 Web Audio');
+  const buffer=ctx.createBuffer(1,samples.length,cfg.audio.sample_rate);buffer.copyToChannel(samples,0);
+  return {buffer,pitch};
+}
+async function say(text){if(!text?.trim())return;const me=run;if($('engine').value==='open'){
+  try{
+    const {buffer,pitch}=await makeVoice(text);while(paused&&me===run)await sleep(100);if(me!==run)return;
+    if(ctx.state!=='running')await ctx.resume();if(me!==run)return;
+    await new Promise((resolve,reject)=>{const node=ctx.createBufferSource();node.buffer=buffer;node.playbackRate.value=pitch;node.connect(ctx.destination);source=node;finishAudio=()=>{if(source===node){source=null;finishAudio=null}resolve()};node.onended=finishAudio;try{node.start()}catch(e){source=null;finishAudio=null;reject(e)}});return;
+  }catch(e){if(me!==run)return;console.warn(e);fill();if(!voices.length)throw new Error('線上語音載入失敗，且裝置未提供中文語音。請確認網路、瀏覽器及語音設定後重試。');$('engine').value='sys';$('voice').disabled=false;$('dls').textContent='線上語音無法使用，已切換裝置中文語音。'}
+}if(me===run)await saySys(text)}
+function saySys(text){return new Promise((resolve,reject)=>{if(!synth)return reject(Error('此瀏覽器不支援裝置語音'));if(!voices.length)fill();const v=voices[$('voice').value]||voices[0];if(!v)return reject(Error('裝置無中文語音，請改用線上中文語音。'));const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=+$('rate').value;u.pitch=$('sex').value==='m'&&!male.test(v.name)?.6:1;u.onend=resolve;u.onerror=e=>e.error==='canceled'||e.error==='interrupted'?resolve():reject(Error('裝置中文語音播放失敗'));window._u=u;synth.speak(u)})}
+function halt(){run++;paused=false;$('pause').textContent='暫停';synth?.cancel();if(source){try{source.stop()}catch(e){}finishAudio?.();source=null}if(ctx?.state==='suspended')ctx.resume().catch(()=>{})}
+function reportAudioError(e){halt();$('st').textContent=e.message||'語音播放失敗，請重試。'}
+$('dl').onclick=()=>{halt();unlockAudio();$('st').textContent='試聽中文語音…';const me=run;say('通信測試，洞、夭、兩、三、四、五、六、拐、八、勾。').then(()=>{if(me===run)$('st').textContent='試聽完成。'}).catch(reportAudioError)};
 const names={'，':'逗號','。':'句號','、':'頓號','；':'分號','：':'冒號','？':'問號','！':'驚嘆號','（':'左括號','）':'右括號','「':'上引號','」':'下引號'};
-function spoken(s){if($('mode').value=='proc'&&$('num').checked)s=s.replace(/[0-9０-９]/g,d=>'洞,腰,兩,三,四,五,六,拐,八,勾'.split(',')[d.normalize('NFKC')]+' ');if($('punc').checked)s=s.replace(/[，。、；：？！（）「」]/g,c=>`，${names[c]}，`);return s}
+const milDigits=['洞','夭','兩','三','四','五','六','拐','八','勾'];
+function military(s){return s.replace(/[0-9０-９]/g,d=>milDigits[Number(d.normalize('NFKC'))]+' ').replace(/(?<![什怎那這这多要不為为])么/g,'夭')}
+function spoken(s){if($('mode').value=='proc'&&$('num').checked)s=military(s);if($('punc').checked)s=s.replace(/[，。、；：？！（）「」]/g,c=>`，${names[c]}，`);return s}
 function parts(){const re={s:/[^。！？；\n]+[。！？；]*/g,c:/[^，、：。！？；\n]+[，、：。！？；]*/g,p:/[^\n]+/g}[$('split').value];return($('src').value.match(re)||[]).map(x=>x.trim()).filter(Boolean)}
-const tpl=id=>$(id).value.replaceAll('{受}',$('to').value).replaceAll('{發}',$('from').value);
-async function play(onlyFull){halt();const me=run,list=parts(),proc=$('mode').value=='proc';if(!list.length){$('st').textContent='請先貼上或上傳電文。';return}
+const callSign=id=>$('num').checked?military($(id).value):$(id).value;
+const tpl=id=>$(id).value.replaceAll('{受}',callSign('to')).replaceAll('{發}',callSign('from'));
+async function play(onlyFull){halt();unlockAudio();const me=run,list=parts(),proc=$('mode').value=='proc';if(!list.length){$('st').textContent='請先貼上或上傳電文。';return}
 const q=[];const add=(t,label,wait=0)=>q.push({t,label,wait});
 if(!onlyFull){if(proc)add(tpl('open'),'呼叫',1);
 const n=Math.min(9,Math.max(1,+$('n').value||1));
@@ -146,12 +202,12 @@ need(s).forEach(c=>add(explain(c),`${tag}，生僻字說明`,2))});}
 if(proc)add(tpl('full'),'全文覆誦',1);else add('以下全文。','全文',1);
 list.forEach(s=>add(spoken(s),'全文覆誦中'));
 if(proc)add(tpl('end'),'結束');
-for(const x of q){while(paused&&me==run)await sleep(200);if(me!=run)return;$('st').textContent=x.label;await say(x.t);await sleep(x.wait*1000)}
+for(const x of q){while(paused&&me==run)await sleep(200);if(me!=run)return;$('st').textContent=x.label;try{await say(x.t)}catch(e){if(me===run)reportAudioError(e);return}if(me!==run)return;await sleep(x.wait*1000)}
 if(me==run)$('st').textContent='播報完畢，請校稿。'}
 $('play').onclick=()=>{$('hide').checked=true;$('src').classList.add('blur');play()};
 $('replay').onclick=()=>play(true);
 $('stop').onclick=()=>{halt();$('st').textContent='已停止。'};
-$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';if(synth)paused?synth.pause():synth.resume();if(player)paused?player.pause():player.play()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';if(synth)paused?synth.pause():synth.resume();if(ctx&&source)(paused?ctx.suspend():ctx.resume()).catch(()=>{})};
 
 const clean=s=>[...s.normalize('NFKC')].filter(c=>/[\p{L}\p{N}]/u.test(c));
 function diff(a,b){const d=Array.from({length:a.length+1},(_,i)=>{const r=new Uint16Array(b.length+1);r[0]=i;return r});for(let j=0;j<=b.length;j++)d[0][j]=j;
@@ -168,7 +224,7 @@ $('log').innerHTML=log.map(r=>`<details class="rec"><summary>${esc(r.time)}　�
 $('copy').onclick=async()=>{const t=log.map(r=>`【${r.time}】正確率 ${r.acc}%\n原文：${r.src}\n抄收：${r.ans}\n錯誤：${r.errs.map(label).join('、')||'無'}`).join('\n\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='已複製'}catch(e){$('out').hidden=false;$('out').value=t;$('out').select()}};
 let armed=false;$('clear').onclick=()=>{if(!armed){armed=true;$('clear').textContent='再按一次確認清除';return}armed=false;$('clear').textContent='清除紀錄';log=[];save('cb-log',log);render()};
 render();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 </script>
 </body>
 </html>
